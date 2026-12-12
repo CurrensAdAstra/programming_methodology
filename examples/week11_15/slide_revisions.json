@@ -1,0 +1,212 @@
+{
+  "11": {
+    "5": [
+      "결합도: 변경 전파",
+      "서비스가 SQL 문자열과 드라이버를 직접 알면 스키마와 저장 방식의 변경이 서비스까지 전파된다.\n저장 계약을 경계로 두면 서비스는 save의 입력과 실패 규칙만 알아도 된다."
+    ],
+    "7": [
+      "응집도: 함께 바뀌는 책임",
+      "합계 계산과 이메일 발송은 변경 이유가 다르다.\n계산 함수는 가격 규칙의 변경을, 발송기는 메시지 채널의 변경을 담당하도록 분리한다."
+    ],
+    "16": [
+      "OCP: 할인 정책 교체",
+      "def checkout(amount, discount):\n    return discount(amount)\ncheckout(1000, lambda x: x * 9 // 10)  # 900\n할인 함수를 교체해도 checkout의 분기는 늘지 않는다."
+    ],
+    "21": [
+      "LSP: 입력과 결과의 계약",
+      "기본 저장소가 모든 양수 ID를 받는다면 구현체가 짝수 ID만 허용해선 안 된다.\n구현체별 공통 테스트로 입력 범위와 실패 방식을 확인한다."
+    ],
+    "24": [
+      "계약 테스트 예",
+      "repo.save(order, 300)\nassert repo.get(order.id).total == 300\n같은 테스트를 메모리와 실제 DB 구현에 실행한다. 실패와 트랜잭션 조건도 별도로 검증한다."
+    ],
+    "33": [
+      "생성자 주입과 조립",
+      "class OrderService:\n    def __init__(self, repository):\n        self.repository = repository\nservice = OrderService(MemoryRepository())\n필요한 구현을 시작 지점에서 선택한다."
+    ],
+    "36": [
+      "Fake 저장소의 관찰",
+      "repo = MemoryRepository()\nnotifier = MemoryNotifier()\nplace(Order((100, 200)), repo, notifier)\nassert notifier.messages == [300]\n실행 가능한 전체 예: examples/week11_15/week11.py"
+    ],
+    "41": [
+      "실습 1: 저장 실패와 발송",
+      "저장소가 OSError를 발생시키는 대역을 만든다.\nplace 호출이 실패한 뒤 notifier.messages가 빈 목록인지 검사한다.\n풀이: 저장 뒤 발송하므로 저장 실패 시 발송 코드는 실행되지 않는다."
+    ],
+    "44": [
+      "실습 4: 발송 실패의 의미",
+      "저장은 성공하고 발송만 실패하면 주문은 저장된 상태로 남는다.\n요구사항에 따라 재시도 기록이나 트랜잭션 아웃박스를 설계한다. 예제는 원자성을 보장하지 않는다."
+    ],
+    "48": [
+      "확인 문제와 풀이",
+      "질문: 의존성 주입만 사용하면 외부 구현의 계약이 자동으로 일치하는가?\n풀이: 아니다. 구현체별 계약 테스트와 실제 DB 통합 테스트가 필요하다."
+    ]
+  },
+  "12": {
+    "11": [
+      "생성 함수와 오류",
+      "def make_writer(kind):\n    constructors = {'text': TextWriter, 'html': HtmlWriter}\n    if kind not in constructors: raise ValueError(kind)\n    return constructors[kind]()\n함수형 공장 예이며 GoF의 상속 기반 Factory Method와 구분한다."
+    ],
+    "12": [
+      "호출부와 출력 결과",
+      "writer = make_writer('html')\nassert writer.write('<hi>') == '<p>&lt;hi&gt;</p>'\nHTML 특수문자를 이스케이프해야 입력이 태그로 해석되지 않는다."
+    ],
+    "16": [
+      "공장 테스트",
+      "assert make_writer('text').write('hi') == 'hi'\nwith pytest.raises(ValueError):\n    make_writer('pdf')\n지원 형식과 미지원 형식을 모두 확인한다."
+    ],
+    "20": [
+      "제품군 계약과 호환성",
+      "운영 공장은 SQL 저장소와 운영 알림기를 만든다. 테스트 공장은 메모리 저장소와 가짜 알림기를 만든다.\n각 공장이 반환한 두 제품을 함께 사용하는 통합 테스트가 필요하다."
+    ],
+    "23": [
+      "Factory Method와 Abstract Factory",
+      "Factory Method는 하위 생성자가 단일 제품을 선택하는 구조다.\nAbstract Factory는 관련 제품 여러 개를 같은 계열로 만든다. 제품 종류가 늘면 모든 공장을 수정할 수 있다."
+    ],
+    "28": [
+      "불변 설정 객체",
+      "config = RequestConfig('https://example.com', timeout=2)\nRequestConfig('https://example.com', timeout=0)\n두 번째 호출은 ValueError다. 이 예는 Builder 대신 검증하는 dataclass를 쓴다."
+    ],
+    "31": [
+      "중간 상태와 build 시점",
+      "Builder는 필드를 단계적으로 수집하고 build에서 필수 값과 범위를 검사한다.\n완성된 객체는 검증을 통과한 값만 받게 한다. 단순 설정은 dataclass가 더 간결하다."
+    ],
+    "36": [
+      "공유 인스턴스의 대안",
+      "설정을 한 번 읽어 서비스 생성자에 전달한다.\n테스트는 별도 설정을 주입할 수 있다. 전역 객체는 테스트 간 값이 남는지 주의한다."
+    ],
+    "42": [
+      "실습: 새 출력 형식",
+      "MarkdownWriter.write를 구현하고 make_writer에 등록한다.\n정상 출력과 알 수 없는 형식의 ValueError를 pytest로 검증한다.\n기존 호출부는 writer.write(text)를 그대로 사용한다."
+    ],
+    "49": [
+      "확인 문제와 풀이",
+      "질문: 제품 계열에 새 제품 종류가 추가되면 무엇을 수정하는가?\n풀이: 공통 공장 계약과 해당 제품을 제공하는 각 공장 구현을 수정해야 한다."
+    ]
+  },
+  "13": {
+    "7": [
+      "Adapter: 화씨를 섭씨로",
+      "def adapt_temperature(raw):\n    try: f = raw['fahrenheit']\n    except KeyError as exc: raise ValueError('필드 누락') from exc\n    return (f - 32) * 5 / 9\nassert adapt_temperature({'fahrenheit': 212}) == 100"
+    ],
+    "8": [
+      "변환 오류와 계약",
+      "외부 필드가 없을 때 KeyError를 그대로 노출할지 내부의 ValueError로 변환할지 계약을 정한다.\n변환 시 원래 예외를 from exc로 연결하면 원인 추적이 쉽다."
+    ],
+    "11": [
+      "Adapter 테스트",
+      "assert adapt_temperature({'fahrenheit': 32}) == 0\nassert adapt_temperature({'fahrenheit': 212}) == 100\nwith pytest.raises(ValueError): adapt_temperature({})\n입력 경계와 외부 형식의 누락을 검사한다."
+    ],
+    "14": [
+      "Facade의 경계",
+      "주문 완료 함수가 재고 확인, 저장, 알림을 순서대로 호출하도록 묶는다.\n호출의 단순화가 자동 롤백을 뜻하지 않는다. 실패 시 이미 완료한 작업을 어떻게 처리할지 정한다."
+    ],
+    "23": [
+      "Decorator: 한 인자 캐시",
+      "@cache_one_arg\ndef double(value):\n    return value * 2\nassert double(2) == 4\n같은 인자를 다시 호출하면 저장된 결과를 사용한다."
+    ],
+    "25": [
+      "조합 순서의 차이",
+      "로그(캐시(f))는 캐시 적중도 기록한다.\n캐시(로그(f))는 캐시 적중 때 내부 로그를 실행하지 않는다.\n측정하려는 사건에 맞춰 순서를 선택한다."
+    ],
+    "28": [
+      "functools.wraps",
+      "from functools import wraps\n@wraps(fn)\ndef wrapper(value): return fn(value)\nwraps는 이름과 문서 등 메타데이터를 보존한다. 캐시 자체는 별도로 구현한다."
+    ],
+    "34": [
+      "Composite 순회와 비용",
+      "각 폴더의 크기 = 직접 파일 크기 + 자식 폴더 크기의 합.\n방문 노드 수가 n이면 트리 전체 순회는 O(n)이다. 순환 참조를 허용하면 방문 집합이 필요하다."
+    ],
+    "45": [
+      "실습: 외부 API 오류",
+      "문제: 외부 응답에 fahrenheit가 없다. Adapter는 어떤 예외를 내는가?\n풀이: 내부 계약인 ValueError를 내고 원래 KeyError를 연결한다. 호출자는 외부 키 구조에 직접 의존하지 않는다."
+    ],
+    "48": [
+      "확인 문제와 풀이",
+      "질문: Adapter와 Facade의 차이는?\n풀이: Adapter는 호환되지 않는 계약을 변환한다. Facade는 여러 작업의 사용 절차를 단순화한다."
+    ]
+  },
+  "14": {
+    "9": [
+      "Strategy: 정책과 계약",
+      "def total(amount, discount):\n    result = discount(amount)\n    if amount < 0 or not 0 <= result <= amount:\n        raise ValueError(\"금액 범위 오류\")\n    return result\nassert total(1000, lambda x: x * 9 // 10) == 900"
+    ],
+    "12": [
+      "전략의 결과 계약",
+      "입력 금액은 0 이상, 할인 후 금액은 0 이상이며 원 금액 이하여야 한다.\n이 계약을 벗어나는 전략은 ValueError로 거부한다. 반올림 규칙은 별도 요구사항으로 명시한다."
+    ],
+    "13": [
+      "전략 테스트",
+      "assert total(100, lambda x: x * 9 // 10) == 90\nwith pytest.raises(ValueError):\n    total(100, lambda x: 101)\n정상 정책과 계약 위반 정책을 모두 검사한다."
+    ],
+    "18": [
+      "Strategy와 Template Method",
+      "Strategy는 합성으로 알고리즘을 교체한다.\nTemplate Method는 상위 클래스가 절차 순서를 정하고 하위 클래스가 일부 단계를 구현한다. 절차를 바꾸려면 상속 관계의 제약을 살핀다."
+    ],
+    "20": [
+      "상태 전이표",
+      "현재 상태 draft + submit = submitted\n현재 상태 submitted + approve = approved\n그 외 조합은 ValueError다. 전이표는 모든 허용 경로와 금지 경로를 테스트하는 기준이 된다."
+    ],
+    "24": [
+      "상태 전이 테스트",
+      "assert transition('draft', 'submit') == 'submitted'\nwith pytest.raises(ValueError):\n    transition('draft', 'approve')\n금지된 전이는 기존 상태를 바꾸지 않아야 한다."
+    ],
+    "29": [
+      "구독 중 변경과 순회",
+      "for listener in listeners.copy():\n    listener(event)\n목록의 복사본을 순회하면 콜백이 구독 목록을 바꿔도 이번 통지의 순회 대상이 흔들리지 않는다."
+    ],
+    "36": [
+      "실행 취소와 이전 값",
+      "counter.add(5)\ncounter.add(2)\ncounter.undo()\nassert counter.value == 5\n실행 전 값을 스택에 저장해 되돌린다."
+    ],
+    "45": [
+      "실습 풀이: 금지된 전이",
+      "draft에서 approve를 호출하면 ValueError가 발생한다.\n먼저 submit으로 submitted가 된 뒤 approve를 호출한다. 허용 표에 없는 경로는 모두 실패 테스트를 만든다."
+    ],
+    "47": [
+      "실습 풀이: 빈 취소 스택",
+      "새 Counter에서 undo()를 호출하면 ValueError가 발생한다.\nadd(5), add(2), undo(), undo()의 결과는 0이다. 세 번째 undo는 다시 실패해야 한다."
+    ]
+  },
+  "15": {
+    "6": [
+      "특성 테스트: 변경 전 동작",
+      "assert order_total([100, 200], ten_percent) == 270\nwith pytest.raises(ValueError):\n    order_total([], ten_percent)\n정상값과 빈 주문을 먼저 고정한 뒤 내부 구조를 바꾼다."
+    ],
+    "7": [
+      "작은 변경의 순서",
+      "기존 동작을 테스트로 고정한다. 계산을 함수로 추출하고 테스트한다. 할인 정책을 인자로 바꾸고 다시 테스트한다.\n실패하면 마지막 단계만 되돌려 원인을 좁힌다."
+    ],
+    "10": [
+      "긴 함수 분리 사례",
+      "주문 처리에서 합계 계산, 저장, 알림을 각각 분리한다.\n계산 함수는 입출력 없이 금액을 반환한다. 저장 실패 시 알림을 보내지 않는 규칙은 서비스 테스트로 보호한다."
+    ],
+    "13": [
+      "반복 분기와 Strategy",
+      "할인 분기가 여러 호출부에 반복되면 할인 함수를 주입한다.\n새 할인 정책 추가 후 기존 정책별 결과가 유지되는지 테스트한다. 한 곳의 안정적인 분기라면 추상화 비용을 비교한다."
+    ],
+    "18": [
+      "외부 API와 Adapter",
+      "외부 화씨 데이터를 내부 섭씨 값으로 바꾸는 변환을 경계에 모은다.\n응답 누락과 변환 결과를 테스트하면 외부 필드명 변경의 영향 범위를 좁힐 수 있다."
+    ],
+    "19": [
+      "패턴 선택의 근거",
+      "1. 관찰한 문제와 실제 변경 사례를 적는다.\n2. 가장 작은 대안을 제시한다.\n3. 패턴 도입 전후의 테스트와 변경 범위를 비교한다.\n4. 새 간접 계층의 비용을 기록한다."
+    ],
+    "29": [
+      "테스트의 입력 구간",
+      "할인 계산에는 일반 금액, 0, 빈 목록, 음수 가격을 구분해 적용한다.\n경계값의 기대 결과와 예외 타입을 명시한다. 세부 구현의 호출 횟수만 검사하면 결과 오류를 놓칠 수 있다."
+    ],
+    "32": [
+      "성능 발표: 측정 조건",
+      "입력 크기와 데이터 구성, Python 버전, 반복 횟수를 기록한다.\n동일한 환경과 데이터에서 개선 전후 시간을 비교한다. 단일 실행값만으로 일반적인 속도 향상을 단정하지 않는다."
+    ],
+    "40": [
+      "패턴 적용 근거의 예",
+      "문제: 할인 분기가 세 호출부에 중복된다.\n대안: 공통 함수 또는 전략 주입. 선택: 정책 교체가 요구되어 전략 주입.\n검증: 기존 할인 테스트와 새 정책 테스트를 모두 통과한다."
+    ],
+    "48": [
+      "리뷰 실습과 예시 피드백",
+      "관찰: 저장 뒤 알림 실패 시 주문은 남는다.\n질문: 재시도 시 중복 발송을 어떻게 막는가?\n제안: 주문 ID를 멱등 키로 사용하는 방안을 검토하고 실패 테스트를 추가한다."
+    ]
+  }
+}

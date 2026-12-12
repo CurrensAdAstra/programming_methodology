@@ -1,0 +1,16 @@
+.build/
+
+# 수업용 가상 환경과 도구가 만드는 파일 (자료 버전 0.3.0에서 추가)
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.lprof
+profile.out
+profile.svg
+bisect_repo/
+orders.json
+shop_orders.json
